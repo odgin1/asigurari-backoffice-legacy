@@ -1,0 +1,2 @@
+-- optional bootstrap: nothing needed if ddl-auto=update
+-- left here for future reference or when switching to 'validate'/'none'

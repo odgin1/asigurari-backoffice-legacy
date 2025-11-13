@@ -1,0 +1,149 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pg-asigurari_container
+    environment:
+      POSTGRES_USER: backoffice_db_user
+      POSTGRES_PASSWORD: backoffice_db_pass
+      POSTGRES_DB: asigurari_backoffice_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U backoffice_db_user -d asigurari_backoffice_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  pgadmin:
+    container_name: pgadmin
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL:-pgadmin4@pgadmin.org}"
+      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_DEFAULT_PASSWORD:-admin}"
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: redis-authentik
+    command: ["--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  authentik-server:
+    image: ghcr.io/goauthentik/server:2025.10.1
+    container_name: authentik-server
+    command: server
+    environment:
+      AUTHENTIK_SECRET_KEY: "please-change-me-supersecret"
+      AUTHENTIK_POSTGRESQL__HOST: postgres
+      AUTHENTIK_POSTGRESQL__USER: authentik_db_user
+      AUTHENTIK_POSTGRESQL__PASSWORD: authentik_db_pass
+      AUTHENTIK_POSTGRESQL__NAME: authentik_db
+
+      AUTHENTIK_REDIS__HOST: redis
+    volumes:
+      - ./authentik_media:/media
+      - ./authentik_custom:/config
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "9000:9000"
+    restart: unless-stopped
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:2025.10.1
+    container_name: authentik-worker
+    command: worker
+    environment:
+      AUTHENTIK_SECRET_KEY: "please-change-me-supersecret"
+      AUTHENTIK_POSTGRESQL__HOST: postgres
+      AUTHENTIK_POSTGRESQL__USER: authentik_db_user
+      AUTHENTIK_POSTGRESQL__PASSWORD: authentik_db_pass
+      AUTHENTIK_POSTGRESQL__NAME: authentik_db
+      AUTHENTIK_REDIS__HOST: redis
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./authentik_media:/media
+      - ./authentik_custom:/config
+      - ./certs:/certs
+    user: root
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      authentik-server:
+        condition: service_started
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    volumes:
+      - ./grafana_data:/var/lib/grafana
+    restart: unless-stopped
+
+  asig-backoffice-app:
+    build: .
+    container_name: asig-backoffice-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/asigurari_backoffice_db
+      SPRING_DATASOURCE_USERNAME: backoffice_db_user
+      SPRING_DATASOURCE_PASSWORD: backoffice_db_pass
+      # We'll validate JWTs via JWKS only (no issuer URI to avoid host mismatch)
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://authentik-server:9000/application/o/asigurari-postman/jwks/
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus
+
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      authentik-server:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  authentik_media:
+  authentik_custom:
+  certs:
+  prometheus_data:
+  grafana_data:
+  pgadmin_data:
+
