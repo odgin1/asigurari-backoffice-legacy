@@ -8,6 +8,10 @@ services:
       POSTGRES_DB: asigurari_backoffice_db
     ports:
       - "5432:5432"
+    command:
+      - postgres
+      - "-c"
+      - "listen_addresses=*"
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
       - ./initdb:/docker-entrypoint-initdb.d:ro
@@ -53,6 +57,7 @@ services:
       AUTHENTIK_POSTGRESQL__PASSWORD: authentik_db_pass
       AUTHENTIK_POSTGRESQL__NAME: authentik_db
 
+      AUTHENTIK_ERROR_REPORTING__ENABLED: true
       AUTHENTIK_REDIS__HOST: redis
     volumes:
       - ./authentik_media:/media
