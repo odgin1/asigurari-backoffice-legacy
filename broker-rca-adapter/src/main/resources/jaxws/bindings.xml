@@ -1,0 +1,27 @@
+<jaxws:bindings
+  xmlns:jaxws="https://jakarta.ee/xml/ns/jaxws"
+  xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  xmlns="https://jakarta.ee/xml/ns/jaxws">
+
+  <!--wsdlLocation="https://rcaapi-test.bnm.md/RcaExportService.asmx?WSDL"-->
+
+  <!-- Example customization to resolve conflicts -->
+  <jaxb:bindings node="//xs:complexType[@name='CalculateRCAIResponse']">
+    <jaxb:class name="CalculateRCAIResponseModel"/>
+  </jaxb:bindings>
+
+  <jaxb:bindings node="//xs:complexType[@name='CalculateRCAEPremiumResponse']">
+    <jaxb:class name="CalculateRCAEPremiumResponseModel"/>
+  </jaxb:bindings>
+
+  <jaxb:bindings node="//xs:complexType[@name='CalculateRCAIPremiumResponse']">
+    <jaxb:class name="CalculateRCAIPremiumResponseModel"/>
+  </jaxb:bindings>
+
+  <jaxb:bindings node="//xs:complexType[@name='GetFileResponse']">
+    <jaxb:class name="GetFileResponseModel"/>
+  </jaxb:bindings>
+  <!-- Add more customizations as needed -->
+
+</jaxws:bindings>

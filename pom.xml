@@ -5,6 +5,7 @@
   <groupId>md.asigurari.backoffice</groupId>
   <artifactId>asigurari-backoffice</artifactId>
   <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
   <name>asigurari-backoffice</name>
   <description>Spring Boot REST API with Authentik, PostgreSQL, Prometheus/Grafana</description>
 
@@ -14,6 +15,11 @@
     <lombok.version>1.18.34</lombok.version>
   </properties>
 
+  <modules>
+    <module>backoffice</module>
+    <module>broker-rca-adapter</module>
+  </modules>
+
   <dependencyManagement>
     <dependencies>
       <dependency>
@@ -22,6 +28,22 @@
         <version>${spring.boot.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>jakarta.xml.ws</groupId>
+        <artifactId>jakarta.xml.ws-api</artifactId>
+        <version>4.0.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jaxb</groupId>
+        <artifactId>jaxb-runtime</artifactId>
+        <version>4.0.5</version>
+      </dependency>
+      <dependency>
+        <groupId>com.sun.xml.ws</groupId>
+        <artifactId>jaxws-ri</artifactId>
+        <version>4.0.2</version>
+        <type>pom</type>
       </dependency>
     </dependencies>
   </dependencyManagement>
