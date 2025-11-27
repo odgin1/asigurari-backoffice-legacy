@@ -12,6 +12,8 @@ public interface GreenCardDataService {
 
   GreenCardInsuranceModel getGreenCardDocumentById(long id);
 
+  List<GreenCardInsuranceModel> fetchGreenCardDocuments(ZonedDateTime startDate, ZonedDateTime endDate);
+
   DocumentFile getDocumentFile(long id);
 
   GreenCardInsuranceModel createGreenCardInsurance(GreenCardInsuranceModel greenCardInsuranceModel);

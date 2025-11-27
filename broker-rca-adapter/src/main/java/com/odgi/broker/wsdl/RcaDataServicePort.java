@@ -8,6 +8,7 @@ import com.odgi.broker.services.model.DocumentFile;
 import com.odgi.broker.services.model.RcaInsuranceModel;
 import md.rcaapi.generated.ApiResponseOfRcaDocument;
 import md.rcaapi.generated.ArrayOfLong;
+import md.rcaapi.generated.ArrayOfRcaDocument;
 import md.rcaapi.generated.ArrayOfString;
 import md.rcaapi.generated.BaseDocumentModel;
 import md.rcaapi.generated.CalculateRCAIPremiumRequest;
@@ -25,12 +26,14 @@ import md.rcaapi.generated.RcaDocument;
 import md.rcaapi.generated.RcaDocumentByKeyResult;
 import md.rcaapi.generated.RcaDocumentKeysListResult;
 import md.rcaapi.generated.RcaDocumentModel;
+import md.rcaapi.generated.RcaDocumentsListResult;
 import md.rcaapi.generated.RcaExportServiceSoap;
 import md.rcaapi.generated.TermInsuranceEnum;
 import md.rcaapi.generated.TerritoriesEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.odgi.broker.wsdl.CommonDataServicePortHelper.fromBaseInsuranceModel;
@@ -130,6 +133,32 @@ public class RcaDataServicePort implements RcaDataService {
   }
 
   @Override
+  public List<RcaInsuranceModel> fetchRcaDocuments(ZonedDateTime startDate, ZonedDateTime endDate) {
+    RcaDocumentsListResult response;
+    try {
+      response = rcaServicePort.getRcaDocumentsList(
+        rcaTokenHolder.getToken(),
+        DateUtils.toXMLGregorianCalendar(startDate),
+        DateUtils.toXMLGregorianCalendar(endDate)
+      );
+    } catch (Exception e) {
+      LOGGER.error("getRcaDocumentByKey failed with ErrorMessage: {}, for startDate: {}, endDate: {}", e.getMessage(), startDate, endDate);
+      throw new RcaDataException("Could not get getRcaDocumentByKey", e);
+    }
+    String errorMessage = response.getErrorMessage();
+    if (errorMessage != null) {
+      LOGGER.error("getRcaDocumentByKey failed with ErrorMessage: {}, for startDate: {}, endDate: {}", errorMessage, startDate, endDate);
+      throw RcaDataException.of("Could not get getRcaDocumentByKey", errorMessage);
+    }
+    List<RcaInsuranceModel> rcaInsuranceModels = new ArrayList<>();
+    ArrayOfRcaDocument listResponse = response.getList();
+    if (listResponse == null) {
+      return rcaInsuranceModels;
+    }
+    return listResponse.getRcaDocument().stream().map(RcaDataServicePort::from).toList();
+  }
+
+  @Override
   public DocumentFile getDocumentFile(long id) {
     GetFileResponseModel fileResponseModel;
     try {
@@ -209,6 +238,7 @@ public class RcaDataServicePort implements RcaDataService {
     return new RcaInsuranceModel(
       rcaDocument.getId(),
       rcaDocument.getContractNumber(),
+      rcaDocument.getFiscalDocumentNumber(),
       toCompany(rcaDocument.getBrokerAgent()),
       toCompany(rcaDocument.getCompany()),
       physicalPersonModel,

@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.odgi.broker.wsdl.CommonDataServicePortHelper.*;
@@ -109,6 +110,32 @@ public class GreenCardDataServicePort implements GreenCardDataService {
   }
 
   @Override
+  public List<GreenCardInsuranceModel> fetchGreenCardDocuments(ZonedDateTime startDate, ZonedDateTime endDate) {
+    GreenCardDocumentsListResult response;
+    try {
+      response = rcaServicePort.getGreenCardDocumentsList(
+        rcaTokenHolder.getToken(),
+        DateUtils.toXMLGregorianCalendar(startDate),
+        DateUtils.toXMLGregorianCalendar(endDate)
+      );
+    } catch (Exception e) {
+      LOGGER.error("getRcaDocumentByKey failed with ErrorMessage: {}, for startDate: {}, endDate: {}", e.getMessage(), startDate, endDate);
+      throw new RcaDataException("Could not get getRcaDocumentByKey", e);
+    }
+    String errorMessage = response.getErrorMessage();
+    if (errorMessage != null) {
+      LOGGER.error("getRcaDocumentByKey failed with ErrorMessage: {}, for startDate: {}, endDate: {}", errorMessage, startDate, endDate);
+      throw RcaDataException.of("Could not get getRcaDocumentByKey", errorMessage);
+    }
+    List<GreenCardInsuranceModel> greenCardInsuranceModels = new ArrayList<>();
+    ArrayOfGreenCardDocument listResponse = response.getList();
+    if (listResponse == null) {
+      return greenCardInsuranceModels;
+    }
+    return listResponse.getGreenCardDocument().stream().map(GreenCardDataServicePort::from).toList();
+  }
+
+  @Override
   public DocumentFile getDocumentFile(long id) {
     GetFileResponseModel fileResponseModel;
     try {
@@ -196,6 +223,7 @@ public class GreenCardDataServicePort implements GreenCardDataService {
     return new GreenCardInsuranceModel(
       greenCardDocument.getId(),
       greenCardDocument.getContractNumber(),
+      greenCardDocument.getFiscalDocumentNumber(),
       toCompany(greenCardDocument.getBrokerAgent()),
       toCompany(greenCardDocument.getCompany()),
       physicalPersonModel,

@@ -11,6 +11,8 @@ public interface RcaDataService {
 
   RcaInsuranceModel getRcaDocumentById(long id);
 
+  List<RcaInsuranceModel> fetchRcaDocuments(ZonedDateTime startDate, ZonedDateTime endDate);
+
   DocumentFile getDocumentFile(long id);
 
   RcaInsuranceModel createRCAInsurance(RcaInsuranceModel rcaInsuranceModel);

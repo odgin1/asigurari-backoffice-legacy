@@ -9,6 +9,7 @@ public class BaseInsuranceModel {
   private LocalDateTime expireDate;
   private LocalDateTime paymentDate;
   private final String contractNr;
+  private final String fiscalDocumentNumber;
   private final EmployeeModel employeeModel;
   private final CompanyModel brokerModel;
   private final CompanyModel companyModel;
@@ -20,6 +21,7 @@ public class BaseInsuranceModel {
   protected BaseInsuranceModel(
     long documentId,
     String contractNr,
+    String fiscalDocumentNumber,
     LocalDateTime startDate,
     LocalDateTime expireDate,
     LocalDateTime paymentDate,
@@ -34,6 +36,7 @@ public class BaseInsuranceModel {
 
     this.documentId = documentId;
     this.contractNr = contractNr;
+    this.fiscalDocumentNumber = fiscalDocumentNumber;
     this.startDate = startDate;
     this.expireDate = expireDate;
     this.paymentDate = paymentDate;
@@ -49,6 +52,7 @@ public class BaseInsuranceModel {
   protected BaseInsuranceModel(
     long documentId,
     String contractNr,
+    String fiscalDocumentNumber,
     EmployeeModel employeeModel,
     CompanyModel brokerModel,
     CompanyModel companyModel,
@@ -58,6 +62,7 @@ public class BaseInsuranceModel {
   ) {
     this.documentId = documentId;
     this.contractNr = contractNr;
+    this.fiscalDocumentNumber = fiscalDocumentNumber;
     this.employeeModel = employeeModel;
     this.brokerModel = brokerModel;
     this.companyModel = companyModel;
@@ -72,6 +77,10 @@ public class BaseInsuranceModel {
 
   public String getContractNr() {
     return contractNr;
+  }
+
+  public String getFiscalDocumentNumber() {
+    return fiscalDocumentNumber;
   }
 
   public EmployeeModel getEmployeeModel() {

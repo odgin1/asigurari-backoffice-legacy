@@ -32,7 +32,7 @@ public final class GreenCardInsuranceModel {
     GreenCardZoneId greenCardZoneId,
     TermInsurancePeriod termInsurancePeriod
     ) {
-    this(0, null, employeeModel, brokerModel, companyModel,
+    this(0, null, null, employeeModel, brokerModel, companyModel,
       physicalPersonModel, juridicalPersonModel, insuredVehicleModel,
       startDate, null, paymentDate, greenCardZoneId, termInsurancePeriod, null);
   }
@@ -54,6 +54,7 @@ public final class GreenCardInsuranceModel {
   public GreenCardInsuranceModel(
     long documentId,
     String contractNr,
+    String fiscalDocumentNumber,
     CompanyModel brokerModel,
     CompanyModel companyModel,
     PhysicalPersonModel physicalPersonModel,
@@ -63,7 +64,7 @@ public final class GreenCardInsuranceModel {
     LocalDateTime expireDate,
     CanceledModel canceledModel
   ) {
-    this(documentId, contractNr, null, brokerModel, companyModel,
+    this(documentId, contractNr, fiscalDocumentNumber, null, brokerModel, companyModel,
       physicalPersonModel, juridicalPersonModel, insuredVehicleModel,
       startDate, expireDate, null, null, null, canceledModel);
   }
@@ -71,6 +72,7 @@ public final class GreenCardInsuranceModel {
   private GreenCardInsuranceModel(
     long documentId,
     String contractNr,
+    String fiscalDocumentNumber,
     EmployeeModel employeeModel,
     CompanyModel brokerModel,
     CompanyModel companyModel,
@@ -87,6 +89,7 @@ public final class GreenCardInsuranceModel {
     this.baseInsuranceModel = new BaseInsuranceModel(
       documentId,
       contractNr,
+      fiscalDocumentNumber,
       startDate,
       expireDate,
       paymentDate,
