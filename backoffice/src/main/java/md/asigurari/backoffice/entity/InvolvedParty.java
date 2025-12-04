@@ -39,15 +39,18 @@ public class InvolvedParty {
   private String lastName;
   @Column(name = "full_name", length = 50)
   private String fullName;
-  @Column(length = 13)
+  @Column(length = 13, nullable = false, unique = true)
   private String idnx;
   @Column(name = "company_name", length = 100)
   private String companyName;
   @Column(length = 100)
   private String address;
   @Column(name = "birth_date")
-  private LocalDate birthDate;
+  private LocalDateTime birthDate;
   @Column(name = "first_driving_licence_release")
-  private LocalDate firstDrivingLicenseRelease;
-
+  private LocalDateTime firstDrivingLicenseRelease;
+  @Column(name = "created_at")
+  private LocalDateTime createdAt;
+  @Column(name = "modified_at")
+  private LocalDateTime modifiedAt;
 }

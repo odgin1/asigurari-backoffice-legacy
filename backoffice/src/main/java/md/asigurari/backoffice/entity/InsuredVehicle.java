@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.UUID;
 
@@ -42,7 +43,7 @@ public class InsuredVehicle {
   private String model;
   @Column(name = "manufacture_year")
   private Year manufactureYear;
-  @Column(name = "vin_code", length = 50)
+  @Column(name = "vin_code", nullable = false, unique = true, length = 50)
   private String vinCode;
   @Column(name = "engine_nr", length = 50)
   private String engineNr;
@@ -56,6 +57,10 @@ public class InsuredVehicle {
   private String trailerBrand;
   @Column(name = "trailer_model", length = 20)
   private String trailerModel;
-  @Column(name = "trailer_vin_code", length = 50)
+  @Column(name = "trailer_vin_code", nullable = false, unique = true, length = 50)
   private String trailerVinCode;
+  @Column(name = "created_at")
+  private LocalDateTime createdAt;
+  @Column(name = "modified_at")
+  private LocalDateTime modifiedAt;
 }

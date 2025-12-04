@@ -1,5 +1,6 @@
 package com.odgi.broker.services.model;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -9,24 +10,27 @@ public final class JuridicalPersonModel implements IDNXIdentifiable {
   private final IDNX idno;
   private final String companyName;
   private final String address;
+  private final LocalDateTime firstDrivingLicenseRelease;
 
   public JuridicalPersonModel(
     UUID id,
     IDNX idno,
     String companyName,
-    String address
+    String address,
+    LocalDateTime firstDrivingLicenseRelease
   ) {
     this.id = id;
     this.idno = idno;
     this.companyName = companyName;
     this.address = address;
+    this.firstDrivingLicenseRelease = firstDrivingLicenseRelease;
   }
 
   public JuridicalPersonModel(
     String companyName,
     String address
   ) {
-    this(null, null, companyName, address);
+    this(null, null, companyName, address, null);
   }
 
   public UUID id() {
@@ -43,6 +47,10 @@ public final class JuridicalPersonModel implements IDNXIdentifiable {
 
   public String address() {
     return address;
+  }
+
+  public LocalDateTime firstDrivingLicenseRelease() {
+    return firstDrivingLicenseRelease;
   }
 
   @Override

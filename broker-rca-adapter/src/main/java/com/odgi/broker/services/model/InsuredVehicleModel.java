@@ -15,6 +15,12 @@ public class InsuredVehicleModel implements IDNXIdentifiable {
   private Year manufactureYear;
   private String vinCode;
   private IDNX idnv;
+  private String engineNr;
+  private String trailerRegistrationCertificateNr;
+  private String trailerPlateNr;
+  private String trailerBrand;
+  private String trailerModel;
+  private String trailerVinCode;
 
   public InsuredVehicleModel() {
   }
@@ -27,7 +33,13 @@ public class InsuredVehicleModel implements IDNXIdentifiable {
     String model,
     Year manufactureYear,
     String vinCode,
-    IDNX idnv
+    IDNX idnv,
+    String engineNr,
+    String trailerRegistrationCertificateNr,
+    String trailerPlateNr,
+    String trailerBrand,
+    String trailerModel,
+    String trailerVinCode
   ) {
     this.id = id;
     this.registrationCertificateNr = registrationCertificateNr;
@@ -37,6 +49,12 @@ public class InsuredVehicleModel implements IDNXIdentifiable {
     this.manufactureYear = manufactureYear;
     this.vinCode = vinCode;
     this.idnv = idnv;
+    this.engineNr = engineNr;
+    this.trailerRegistrationCertificateNr = trailerRegistrationCertificateNr;
+    this.trailerPlateNr = trailerPlateNr;
+    this.trailerBrand = trailerBrand;
+    this.trailerModel = trailerModel;
+    this.trailerVinCode = trailerVinCode;
   }
 
   public InsuredVehicleModel(String registrationCertificateNr, String plateNr) {
@@ -51,7 +69,7 @@ public class InsuredVehicleModel implements IDNXIdentifiable {
     Year manufactureYear,
     String vinCode
   ) {
-    this(id, registrationCertificateNr, plateNr, brand, model, manufactureYear, vinCode, null);
+    this(id, registrationCertificateNr, plateNr, brand, model, manufactureYear, vinCode, null, null, null, null, null, null, null);
   }
 
   public UUID id() {
@@ -89,6 +107,30 @@ public class InsuredVehicleModel implements IDNXIdentifiable {
   @JsonProperty("idnx")
   public String getIdnxValue() {
     return (idnv != null) ? idnv.value() : null;
+  }
+
+  public String engineNr() {
+    return engineNr;
+  }
+
+  public String trailerRegistrationCertificateNr() {
+    return trailerRegistrationCertificateNr;
+  }
+
+  public String trailerPlateNr() {
+    return trailerPlateNr;
+  }
+
+  public String trailerBrand() {
+    return trailerBrand;
+  }
+
+  public String trailerModel() {
+    return trailerModel;
+  }
+
+  public String trailerVinCode() {
+    return trailerVinCode;
   }
 
   public void setId(UUID id) {
@@ -159,6 +201,5 @@ public class InsuredVehicleModel implements IDNXIdentifiable {
       "vinCode=" + vinCode + ", " +
       "idnv=" + idnv + ']';
   }
-
 
 }

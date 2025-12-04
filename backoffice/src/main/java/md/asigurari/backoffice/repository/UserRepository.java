@@ -11,4 +11,6 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
     boolean existsByUsernameIgnoreCase(String username);
 
     Optional<User> findByUsernameIgnoreCase(String username);
+
+    Optional<User> findByIdnp(String idnp);
 }

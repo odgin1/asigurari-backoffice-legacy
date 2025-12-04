@@ -57,7 +57,7 @@ public class UserService {
             throw new IllegalArgumentException("At least one search parameter is required");
         }
 
-        Specification<User> spec = Specification.where(null);
+        Specification<User> spec = Specification.unrestricted();
         if (StringUtils.hasText(criteria.getUsername())) {
             spec = spec.and(likeIgnoreCase("username", criteria.getUsername()));
         }

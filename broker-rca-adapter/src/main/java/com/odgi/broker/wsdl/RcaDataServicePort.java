@@ -38,6 +38,7 @@ import java.util.List;
 
 import static com.odgi.broker.wsdl.CommonDataServicePortHelper.fromBaseInsuranceModel;
 import static com.odgi.broker.wsdl.CommonDataServicePortHelper.toCompany;
+import static com.odgi.broker.wsdl.CommonDataServicePortHelper.toEmployee;
 import static com.odgi.broker.wsdl.CommonDataServicePortHelper.toJuridical;
 import static com.odgi.broker.wsdl.CommonDataServicePortHelper.toPhysical;
 import static com.odgi.broker.wsdl.CommonDataServicePortHelper.toVehicle;
@@ -215,14 +216,13 @@ public class RcaDataServicePort implements RcaDataService {
   }
 
   private static RcaInsuranceModel from(RcaDocument rcaDocument) {
-    com.odgi.broker.services.model.PhysicalPersonModel physicalPersonModel = null;
-    com.odgi.broker.services.model.JuridicalPersonModel juridicalPersonModel = null;
+    com.odgi.broker.services.model.IDNXIdentifiable personModel = null;
     Person person = rcaDocument.getPerson();
     if (person != null) {
       if (person.isIsJuridical()) {
-        juridicalPersonModel = toJuridical(person);
+        personModel = toJuridical(person);
       } else {
-        physicalPersonModel = toPhysical(person);
+        personModel = toPhysical(person);
       }
     }
 
@@ -230,6 +230,7 @@ public class RcaDataServicePort implements RcaDataService {
     if (rcaDocument.isIsCanceled()) {
       canceledModel = new CanceledModel(
         DateUtils.toLocalDateTime(rcaDocument.getCanceledDate()),
+        rcaDocument.getCanceledSum(),
         rcaDocument.getCanceledSum(),
         rcaDocument.getCanceledCoefficient()
       );
@@ -239,15 +240,23 @@ public class RcaDataServicePort implements RcaDataService {
       rcaDocument.getId(),
       rcaDocument.getContractNumber(),
       rcaDocument.getFiscalDocumentNumber(),
+      toEmployee(rcaDocument.getEmployee()),
       toCompany(rcaDocument.getBrokerAgent()),
       toCompany(rcaDocument.getCompany()),
-      physicalPersonModel,
-      juridicalPersonModel,
-      toVehicle(rcaDocument.getVehicle()),
+      personModel,
+      toVehicle(rcaDocument.getVehicle(), rcaDocument.getTrailer()),
       DateUtils.toLocalDateTime(rcaDocument.getStartDate()),
       DateUtils.toLocalDateTime(rcaDocument.getExpiryDate()),
+      DateUtils.toLocalDateTime(rcaDocument.getPaymentDate()),
+      DateUtils.toLocalDateTime(rcaDocument.getValidationDate()),
+      DateUtils.toLocalDateTime(rcaDocument.getPremiumDate()),
+      DateUtils.toLocalDateTime(rcaDocument.getDemandDate()),
       rcaDocument.isUnlimitedPersons(),
-      canceledModel
+      canceledModel,
+      rcaDocument.getPrimeSum(),
+      rcaDocument.getTotalPrimeSum(),
+      rcaDocument.getTrailerPrimeSum(),
+      rcaDocument.getBonusMalusClass()
     );
   }
 

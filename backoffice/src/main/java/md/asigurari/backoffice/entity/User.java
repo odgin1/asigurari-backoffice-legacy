@@ -1,5 +1,6 @@
 package md.asigurari.backoffice.entity;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -26,42 +27,33 @@ public class User {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;
-
   @Column(name = "internal_code", length = 15)
   private String internalCode;
-
-  @Column(name = "rca_data_code", nullable = false, unique = true, length = 15)
+  @Column(name = "rca_data_code", unique = true, length = 15)
   private String rcaDataCode;
-
   @Column(length = 13)
   private String idnp;
-
   @Column(name = "user_name", nullable = false, unique = true, length = 50)
   private String username;
-
-  @Column(name = "email", nullable = false, length = 50)
+  @Column(name = "email", length = 50)
   private String email;
-
-  @Column(name = "first_name", nullable = false, length = 50)
+  @Column(name = "first_name", length = 50)
   private String firstName;
-
-  @Column(name = "last_name", nullable = false, length = 50)
+  @Column(name = "last_name", length = 50)
   private String lastName;
-
-  @Column(name = "full_name", nullable = false, length = 50)
+  @Column(name = "full_name", length = 50)
   private String fullName;
-
   @Column(name = "contract_nr", length = 20)
   private String contractNumber;
-
   @Column(name = "parent_internal_code", length = 15)
   private String parentInternalCode;
-
   @Column(name = "parent_user", length = 50)
   private String parentUser;
-
   @Column(name = "parent_fullName", length = 50)
   private String parentFullName;
-
+  @Column(name = "created_at")
+  private LocalDateTime createdAt;
+  @Column(name = "modified_at")
+  private LocalDateTime modifiedAt;
 
 }

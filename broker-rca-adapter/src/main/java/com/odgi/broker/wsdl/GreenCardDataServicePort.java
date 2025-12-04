@@ -200,14 +200,13 @@ public class GreenCardDataServicePort implements GreenCardDataService {
   }
 
   private static GreenCardInsuranceModel from(GreenCardDocument greenCardDocument) {
-    com.odgi.broker.services.model.PhysicalPersonModel physicalPersonModel = null;
-    com.odgi.broker.services.model.JuridicalPersonModel juridicalPersonModel = null;
+    com.odgi.broker.services.model.IDNXIdentifiable personModel = null;
     Person person = greenCardDocument.getPerson();
     if (person != null) {
       if (person.isIsJuridical()) {
-        juridicalPersonModel = toJuridical(person);
+        personModel = toJuridical(person);
       } else {
-        physicalPersonModel = toPhysical(person);
+        personModel = toPhysical(person);
       }
     }
 
@@ -216,6 +215,7 @@ public class GreenCardDataServicePort implements GreenCardDataService {
       canceledModel = new CanceledModel(
         DateUtils.toLocalDateTime(greenCardDocument.getCanceledDate()),
         greenCardDocument.getCanceledSum(),
+        greenCardDocument.getCanceledSumLei(),
         greenCardDocument.getCanceledCoefficient()
       );
     }
@@ -224,14 +224,24 @@ public class GreenCardDataServicePort implements GreenCardDataService {
       greenCardDocument.getId(),
       greenCardDocument.getContractNumber(),
       greenCardDocument.getFiscalDocumentNumber(),
+      toEmployee(greenCardDocument.getEmployee()),
       toCompany(greenCardDocument.getBrokerAgent()),
       toCompany(greenCardDocument.getCompany()),
-      physicalPersonModel,
-      juridicalPersonModel,
-      toVehicle(greenCardDocument.getVehicle()),
+      personModel,
+      toVehicle(greenCardDocument.getVehicle(), greenCardDocument.getTrailer()),
       DateUtils.toLocalDateTime(greenCardDocument.getStartDate()),
       DateUtils.toLocalDateTime(greenCardDocument.getExpiryDate()),
-      canceledModel
+      DateUtils.toLocalDateTime(greenCardDocument.getPaymentDate()),
+      DateUtils.toLocalDateTime(greenCardDocument.getValidationDate()),
+      DateUtils.toLocalDateTime(greenCardDocument.getDemandDate()),
+      DateUtils.toLocalDateTime(greenCardDocument.getPremiumDate()),
+      null,
+      null,
+      canceledModel,
+      greenCardDocument.getPrimeSum(),
+      greenCardDocument.getTrailerPrimeSum(),
+      greenCardDocument.getTotalPrimeSumLei(),
+      null
     );
   }
 

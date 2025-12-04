@@ -1,5 +1,6 @@
 package com.odgi.broker.services.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public final class RcaInsuranceModel {
@@ -13,8 +14,7 @@ public final class RcaInsuranceModel {
    * @param employeeModel        the employee user responsible for using rca services
    * @param brokerModel          the broker on behalf of who issues the insurance policies
    * @param companyModel         the insurance company who issues the insurance policies
-   * @param physicalPersonModel  info about physical person
-   * @param juridicalPersonModel info about juridical person
+   * @param personModel          info about physical person and juridical person
    * @param insuredVehicleModel  info about the car
    * @param startDate            the date when insurance is active
    * @param paymentDate          the date when the payment was made
@@ -23,14 +23,13 @@ public final class RcaInsuranceModel {
     EmployeeModel employeeModel,
     CompanyModel brokerModel,
     CompanyModel companyModel,
-    PhysicalPersonModel physicalPersonModel,
-    JuridicalPersonModel juridicalPersonModel,
+    IDNXIdentifiable personModel,
     InsuredVehicleModel insuredVehicleModel,
     LocalDateTime startDate,
     LocalDateTime paymentDate
   ) {
-    this(0, null, null, employeeModel, brokerModel, companyModel, physicalPersonModel, juridicalPersonModel, insuredVehicleModel, startDate, null,
-      paymentDate, null, null);
+    this(0, null, null, employeeModel, brokerModel, companyModel, personModel, insuredVehicleModel, startDate, null,
+      paymentDate, null, null, null, null, null, null, null, null, 0);
   }
 
   /**
@@ -40,8 +39,7 @@ public final class RcaInsuranceModel {
    * @param contractNr           insurance contract number
    * @param brokerModel          info about broker agent
    * @param companyModel         info about insurance company
-   * @param physicalPersonModel  info about physical person
-   * @param juridicalPersonModel info about juridical person
+   * @param personModel          info about physical person or juridical person
    * @param insuredVehicleModel  info about the car
    * @param startDate            the date when insurance is active
    * @param expireDate           the date when insurance expires
@@ -52,51 +50,44 @@ public final class RcaInsuranceModel {
     long rcaDocumentId,
     String contractNr,
     String fiscalDocumentNumber,
-    CompanyModel brokerModel,
-    CompanyModel companyModel,
-    PhysicalPersonModel physicalPersonModel,
-    JuridicalPersonModel juridicalPersonModel,
-    InsuredVehicleModel insuredVehicleModel,
-    LocalDateTime startDate,
-    LocalDateTime expireDate,
-    Boolean isUnlimitedPersons,
-    CanceledModel canceledModel
-  ) {
-    this(rcaDocumentId, contractNr, fiscalDocumentNumber, null, brokerModel, companyModel, physicalPersonModel, juridicalPersonModel,
-      insuredVehicleModel, startDate, expireDate,
-      null, isUnlimitedPersons, canceledModel);
-  }
-
-  private RcaInsuranceModel(
-    long documentId,
-    String contractNr,
-    String fiscalDocumentNumber,
     EmployeeModel employeeModel,
     CompanyModel brokerModel,
     CompanyModel companyModel,
-    PhysicalPersonModel physicalPersonModel,
-    JuridicalPersonModel juridicalPersonModel,
+    IDNXIdentifiable personModel,
     InsuredVehicleModel insuredVehicleModel,
     LocalDateTime startDate,
     LocalDateTime expireDate,
     LocalDateTime paymentDate,
+    LocalDateTime validationDate,
+    LocalDateTime demandDate,
+    LocalDateTime premiumDate,
     Boolean isUnlimitedPersons,
-    CanceledModel canceledModel
+    CanceledModel canceledModel,
+    BigDecimal primeSum,
+    BigDecimal totalPrimeSum,
+    BigDecimal trailerPrimeSum,
+    int bonusMalusClass
   ) {
     this.baseInsuranceModel = new BaseInsuranceModel(
-      documentId,
+      rcaDocumentId,
       contractNr,
       fiscalDocumentNumber,
       startDate,
       expireDate,
       paymentDate,
+      validationDate,
+      demandDate,
+      premiumDate,
       employeeModel,
       brokerModel,
       companyModel,
-      physicalPersonModel,
-      juridicalPersonModel,
+      personModel,
       insuredVehicleModel,
-      canceledModel
+      canceledModel,
+      primeSum,
+      totalPrimeSum,
+      trailerPrimeSum,
+      bonusMalusClass
     );
     this.isUnlimitedPersons = isUnlimitedPersons;
     //TODO add Trailer info???

@@ -1,11 +1,13 @@
 package com.odgi.broker.wsdl;
 
 import com.odgi.broker.services.model.BaseInsuranceModel;
+import com.odgi.broker.services.model.EmployeeModel;
 import com.odgi.broker.services.model.IDNX;
 import com.odgi.broker.services.model.InsuredVehicleModel;
 import md.rcaapi.generated.BaseDocumentModel;
 import md.rcaapi.generated.Company;
 import md.rcaapi.generated.CompanyModel;
+import md.rcaapi.generated.Employee;
 import md.rcaapi.generated.EmployeeInput;
 import md.rcaapi.generated.JuridicalPersonModel;
 import md.rcaapi.generated.Person;
@@ -14,6 +16,7 @@ import md.rcaapi.generated.Vehicle;
 import md.rcaapi.generated.VehicleModel;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.time.Year;
+import java.util.StringJoiner;
 
 public class CommonDataServicePortHelper {
 
@@ -92,7 +95,17 @@ public class CommonDataServicePortHelper {
     return vehicleModel;
   }
 
-  public static InsuredVehicleModel toVehicle(Vehicle vehicle) {
+  public static EmployeeModel toEmployee(Employee employee) {
+    return new EmployeeModel(
+      employee.getId(),
+      employee.getFirstName(),
+      employee.getLastName(),
+      employee.getFullName(),
+      employee.getIDNP() == null ? null : new IDNX(employee.getIDNP())
+    );
+  }
+
+  public static InsuredVehicleModel toVehicle(Vehicle vehicle, Vehicle trailer) {
     return new InsuredVehicleModel(
       null,
       vehicle.getRegistrationCertificateNumber(),
@@ -100,18 +113,51 @@ public class CommonDataServicePortHelper {
       vehicle.getMarkName(),
       vehicle.getModel(),
       Year.of(vehicle.getProductionYear()),
-      vehicle.getVinCode()
+      vehicle.getVinCode(),
+      new IDNX(vehicle.getIDNV()),
+      vehicle.getEngineNr(),
+      trailer == null ? null : trailer.getRegistrationCertificateNumber(),
+      trailer == null ? null : trailer.getRegistrationNumber(),
+      trailer == null ? null : trailer.getMarkName(),
+      trailer == null ? null : trailer.getModel(),
+      trailer == null ? null : trailer.getVinCode()
     );
   }
 
   public static com.odgi.broker.services.model.PhysicalPersonModel toPhysical(Person person) {
-    return new com.odgi.broker.services.model.PhysicalPersonModel(person.getFirstName(), person.getLastName());
+    return new com.odgi.broker.services.model.PhysicalPersonModel(
+      null,
+      person.getFirstName(),
+      person.getLastName(),
+      person.getFullName(),
+      new IDNX(person.getPersonalCode()),
+      DateUtils.toLocalDateTime(person.getBirthDate()),
+      person.getAddress() == null ? null : new StringJoiner(",", "[", "]")
+        .add(person.getAddress().getRegionName())
+        .add(person.getAddress().getLocality())
+        .add(person.getAddress().getStreet())
+        .add(person.getAddress().getHouse())
+        .add(person.getAddress().getBlock())
+        .add(person.getAddress().getFlat())
+        .toString(),
+      DateUtils.toLocalDateTime(person.getFirstDrivingLicenseRelease())
+      );
   }
 
   public static com.odgi.broker.services.model.JuridicalPersonModel toJuridical(Person person) {
     return new com.odgi.broker.services.model.JuridicalPersonModel(
-      person.getLastName() + " " + person.getLastName(),
-      person.getAddress().getStreet() + " " + person.getAddress().getBlock() + " " + person.getAddress().getHouse() + " " + person.getAddress().getFlat()
+      null,
+      new IDNX(person.getPersonalCode()),
+      person.getLastName(),
+      person.getAddress() == null ? null : new StringJoiner(",", "[", "]")
+        .add(person.getAddress().getRegionName())
+        .add(person.getAddress().getLocality())
+        .add(person.getAddress().getStreet())
+        .add(person.getAddress().getHouse())
+        .add(person.getAddress().getBlock())
+        .add(person.getAddress().getFlat())
+        .toString(),
+      DateUtils.toLocalDateTime(person.getFirstDrivingLicenseRelease())
     );
   }
 

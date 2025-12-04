@@ -1,22 +1,30 @@
 package com.odgi.broker.services.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class BaseInsuranceModel {
+
   private final long documentId;
   private LocalDateTime startDate;
   private LocalDateTime expireDate;
   private LocalDateTime paymentDate;
+  private LocalDateTime validationDate;
+  private LocalDateTime demandDate;
+  private LocalDateTime premiumDate;
   private final String contractNr;
   private final String fiscalDocumentNumber;
   private final EmployeeModel employeeModel;
   private final CompanyModel brokerModel;
   private final CompanyModel companyModel;
-  private final PhysicalPersonModel physicalPersonModel;
-  private final JuridicalPersonModel juridicalPersonModel;
+  private final IDNXIdentifiable personModel;
   private final InsuredVehicleModel insuredVehicleModel;
   private CanceledModel canceledModel;
+  private BigDecimal primeSum;
+  private BigDecimal totalPrimeSum;
+  private BigDecimal trailerPrimeSum;
+  private Integer bonusMalusClass;
 
   protected BaseInsuranceModel(
     long documentId,
@@ -25,28 +33,39 @@ public class BaseInsuranceModel {
     LocalDateTime startDate,
     LocalDateTime expireDate,
     LocalDateTime paymentDate,
+    LocalDateTime validationDate,
+    LocalDateTime demandDate,
+    LocalDateTime premiumDate,
     EmployeeModel employeeModel,
     CompanyModel brokerModel,
     CompanyModel companyModel,
-    PhysicalPersonModel physicalPersonModel,
-    JuridicalPersonModel juridicalPersonModel,
+    IDNXIdentifiable personModel,
     InsuredVehicleModel insuredVehicleModel,
-    CanceledModel canceledModel
+    CanceledModel canceledModel,
+    BigDecimal primeSum,
+    BigDecimal totalPrimeSum,
+    BigDecimal trailerPrimeSum,
+    Integer bonusMalusClass
   ) {
-
     this.documentId = documentId;
     this.contractNr = contractNr;
     this.fiscalDocumentNumber = fiscalDocumentNumber;
     this.startDate = startDate;
     this.expireDate = expireDate;
     this.paymentDate = paymentDate;
+    this.validationDate = validationDate;
+    this.demandDate = demandDate;
+    this.premiumDate = premiumDate;
     this.employeeModel = employeeModel;
     this.brokerModel = brokerModel;
     this.companyModel = companyModel;
-    this.physicalPersonModel = physicalPersonModel;
-    this.juridicalPersonModel = juridicalPersonModel;
+    this.personModel = personModel;
     this.insuredVehicleModel = insuredVehicleModel;
     this.canceledModel = canceledModel;
+    this.primeSum = primeSum;
+    this.totalPrimeSum = totalPrimeSum;
+    this.trailerPrimeSum = trailerPrimeSum;
+    this.bonusMalusClass = bonusMalusClass;
   }
 
   protected BaseInsuranceModel(
@@ -56,8 +75,7 @@ public class BaseInsuranceModel {
     EmployeeModel employeeModel,
     CompanyModel brokerModel,
     CompanyModel companyModel,
-    PhysicalPersonModel physicalPersonModel,
-    JuridicalPersonModel juridicalPersonModel,
+    IDNXIdentifiable personModel,
     InsuredVehicleModel insuredVehicleModel
   ) {
     this.documentId = documentId;
@@ -66,8 +84,7 @@ public class BaseInsuranceModel {
     this.employeeModel = employeeModel;
     this.brokerModel = brokerModel;
     this.companyModel = companyModel;
-    this.physicalPersonModel = physicalPersonModel;
-    this.juridicalPersonModel = juridicalPersonModel;
+    this.personModel = personModel;
     this.insuredVehicleModel = insuredVehicleModel;
   }
 
@@ -95,12 +112,16 @@ public class BaseInsuranceModel {
     return companyModel;
   }
 
+  public String getPersonIdnx() {
+    return personModel.idnx().value();
+  }
+
   public PhysicalPersonModel getPhysicalPersonModel() {
-    return physicalPersonModel;
+    return personModel.isPhysical() ? (PhysicalPersonModel) personModel : null;
   }
 
   public JuridicalPersonModel getJuridicalPersonModel() {
-    return juridicalPersonModel;
+    return personModel.isJuridical() ? (JuridicalPersonModel) personModel : null;
   }
 
   public InsuredVehicleModel getInsuredVehicleModel() {
@@ -119,28 +140,58 @@ public class BaseInsuranceModel {
     return paymentDate;
   }
 
+  public LocalDateTime getValidationDate() {
+    return validationDate;
+  }
+
+  public LocalDateTime getDemandDate() {
+    return demandDate;
+  }
+
+  public LocalDateTime getPremiumDate() {
+    return premiumDate;
+  }
+
+  public BigDecimal getTotalPrimeSum() {
+    return totalPrimeSum;
+  }
+
+  public BigDecimal getPrimeSum() {
+    return primeSum;
+  }
+
+  public BigDecimal getTrailerPrimeSum() {
+    return trailerPrimeSum;
+  }
+
+  public Integer getBonusMalusClass() {
+    return bonusMalusClass;
+  }
+
   public CanceledModel getCanceledModel() {
     return canceledModel;
   }
 
   @Override
   public boolean equals(Object o) {
-    if (this == o)
+    if (this == o) {
       return true;
-    if (o == null || getClass() != o.getClass())
+    }
+    if (o == null || getClass() != o.getClass()) {
       return false;
+    }
     BaseInsuranceModel that = (BaseInsuranceModel) o;
     return documentId == that.documentId && Objects.equals(startDate, that.startDate) && Objects.equals(expireDate, that.expireDate)
       && Objects.equals(paymentDate, that.paymentDate) && Objects.equals(contractNr, that.contractNr) && Objects.equals(employeeModel,
       that.employeeModel) && Objects.equals(brokerModel, that.brokerModel) && Objects.equals(companyModel, that.companyModel)
-      && Objects.equals(physicalPersonModel, that.physicalPersonModel) && Objects.equals(juridicalPersonModel, that.juridicalPersonModel)
+      && Objects.equals(personModel, that.personModel)
       && Objects.equals(insuredVehicleModel, that.insuredVehicleModel) && Objects.equals(canceledModel, that.canceledModel);
   }
 
   @Override
   public int hashCode() {
     return Objects.hash(documentId, startDate, expireDate, paymentDate, contractNr, employeeModel, brokerModel, companyModel,
-      physicalPersonModel, juridicalPersonModel, insuredVehicleModel, canceledModel);
+      personModel, insuredVehicleModel, canceledModel);
   }
 
   @Override
@@ -154,8 +205,7 @@ public class BaseInsuranceModel {
       ", employeeModel=" + employeeModel +
       ", brokerModel=" + brokerModel +
       ", companyModel=" + companyModel +
-      ", physicalPersonModel=" + physicalPersonModel +
-      ", juridicalPersonModel=" + juridicalPersonModel +
+      ", personModel=" + personModel +
       ", insuredVehicleModel=" + insuredVehicleModel +
       ", canceledModel=" + canceledModel +
       '}';

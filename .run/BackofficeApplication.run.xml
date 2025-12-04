@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="BackofficeApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-    <module name="asigurari-backoffice" />
+    <module name="backoffice" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="md.asigurari.backoffice.BackofficeApplication" />
     <extension name="net.ashald.envfile">
       <option name="IS_ENABLED" value="true" />

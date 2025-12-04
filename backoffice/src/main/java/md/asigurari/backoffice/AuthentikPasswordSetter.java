@@ -115,7 +115,7 @@ public class AuthentikPasswordSetter {
       );
 
       if (!response.getStatusCode().is2xxSuccessful()) {
-        System.err.println("lookupUserPk ERROR HTTP " + response.getStatusCodeValue() + " for " + url);
+//        System.err.println("lookupUserPk ERROR HTTP " + response.getStatusCodeValue() + " for " + url);
         System.err.println(response.getBody());
         return null;
       }
@@ -182,7 +182,7 @@ public class AuthentikPasswordSetter {
       );
 
       if (!response.getStatusCode().is2xxSuccessful()) {
-        System.err.println("setPassword ERROR HTTP " + response.getStatusCodeValue() + " for " + url);
+//        System.err.println("setPassword ERROR HTTP " + response.getStatusCodeValue() + " for " + url);
         System.err.println("Response: " + response.getBody());
         return false;
       }
