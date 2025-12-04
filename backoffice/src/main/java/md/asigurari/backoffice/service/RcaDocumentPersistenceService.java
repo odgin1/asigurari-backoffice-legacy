@@ -45,7 +45,11 @@ public class RcaDocumentPersistenceService {
   private void saveRcaDocument(RcaInsuranceModel model) {
     long documentId = model.getBaseInsuranceModel().getDocumentId();
     RcaInsurance existing = rcaInsuranceRepository.findByDocumentId(documentId).orElse(null);
-    User existingUser = userRepository.findByIdnp(model.getBaseInsuranceModel().getEmployeeModel().idnp().value()).orElse(null);
+    String idnp = model.getBaseInsuranceModel().getEmployeeModel().idnp().value();
+    User existingUser = userRepository.findByIdnp(idnp).orElse(null);
+    if (existingUser == null) {
+      log.error("Saving RCA document {} without linked user; no user found for idnp {}", documentId, idnp);
+    }
     InvolvedParty existingInvolvedParty = involvedPartyRepository.findByIdnx(model.getBaseInsuranceModel().getPersonIdnx()).orElse(null);
     InsuredVehicle existingInsuredVehicle = insuredVehicleRepository.findByVinCode(model.getBaseInsuranceModel().getInsuredVehicleModel().vinCode()).orElse(null);
     RcaInsurance toPersist = mapper.mapRcaInsurance(model, existing, existingUser, existingInsuredVehicle, existingInvolvedParty);
@@ -56,7 +60,11 @@ public class RcaDocumentPersistenceService {
   private void saveGreenCardDocument(GreenCardInsuranceModel model) {
     long documentId = model.getBaseInsuranceModel().getDocumentId();
     GreenCardInsurance existing = greenCardInsuranceRepository.findByDocumentId(documentId).orElse(null);
-    User existingUser = userRepository.findByIdnp(model.getBaseInsuranceModel().getEmployeeModel().idnp().value()).orElse(null);
+    String idnp = model.getBaseInsuranceModel().getEmployeeModel().idnp().value();
+    User existingUser = userRepository.findByIdnp(idnp).orElse(null);
+    if (existingUser == null) {
+      log.error("Saving GreenCard document {} without linked user; no user found for idnp {}", documentId, idnp);
+    }
     InvolvedParty existingInvolvedParty = involvedPartyRepository.findByIdnx(model.getBaseInsuranceModel().getPersonIdnx()).orElse(null);
     InsuredVehicle existingInsuredVehicle = insuredVehicleRepository.findByVinCode(model.getBaseInsuranceModel().getInsuredVehicleModel().vinCode()).orElse(null);
     GreenCardInsurance toPersist = mapper.mapGreenCardInsurance(model, existing, existingUser, existingInsuredVehicle, existingInvolvedParty);

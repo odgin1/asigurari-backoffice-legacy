@@ -33,7 +33,7 @@ public class InsuredVehicle {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;
-  @Column(name = "registration_certificate_nr", length = 20)
+  @Column(name = "registration_certificate_nr", unique = true, length = 20)
   private String registrationCertificateNr;
   @Column(name = "plate_nr", length = 10)
   private String plateNr;
@@ -47,9 +47,9 @@ public class InsuredVehicle {
   private String vinCode;
   @Column(name = "engine_nr", length = 50)
   private String engineNr;
-  @Column(length = 13)
+  @Column(length = 13, unique = true)
   private String idnv;
-  @Column(name = "trailer_registration_certificate_nr", length = 20)
+  @Column(name = "trailer_registration_certificate_nr", unique = true, length = 20)
   private String trailerRegistrationCertificateNr;
   @Column(name = "trailer_plate_nr", length = 10)
   private String trailerPlateNr;
@@ -57,7 +57,7 @@ public class InsuredVehicle {
   private String trailerBrand;
   @Column(name = "trailer_model", length = 20)
   private String trailerModel;
-  @Column(name = "trailer_vin_code", nullable = false, unique = true, length = 50)
+  @Column(name = "trailer_vin_code", unique = true, length = 50)
   private String trailerVinCode;
   @Column(name = "created_at")
   private LocalDateTime createdAt;

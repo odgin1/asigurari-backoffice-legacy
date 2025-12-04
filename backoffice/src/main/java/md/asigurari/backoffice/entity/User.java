@@ -9,6 +9,9 @@ import lombok.*;
 @Entity
 @Table(
   name = "users",
+  uniqueConstraints = {
+    @UniqueConstraint(name = "uk_users_idnp", columnNames = "idnp")
+  },
   indexes = {
     @Index(name = "idx_users_username", columnList = "user_name", unique = true),
     @Index(name = "idx_users_email", columnList = "email"),
@@ -27,11 +30,11 @@ public class User {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;
-  @Column(name = "internal_code", length = 15)
+  @Column(name = "internal_code", length = 15, unique = true)
   private String internalCode;
   @Column(name = "rca_data_code", unique = true, length = 15)
   private String rcaDataCode;
-  @Column(length = 13)
+  @Column(length = 13, nullable = false, unique = true)
   private String idnp;
   @Column(name = "user_name", nullable = false, unique = true, length = 50)
   private String username;

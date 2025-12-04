@@ -9,13 +9,16 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import md.asigurari.backoffice.entity.DataSyncJobStatus;
 import md.asigurari.backoffice.repository.DataSyncJobStatusRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 @Component
@@ -63,6 +66,7 @@ public class RcaDataSyncJob {
     }
   }
 
+  @Transactional(noRollbackFor = Exception.class)
   protected void performSync(String trigger) {
     LocalDate targetDay = LocalDate.now(zoneId).minusDays(1);
     DataSyncJobStatus status = jobStatusRepository.findByJobName(JOB_NAME)
@@ -80,31 +84,76 @@ public class RcaDataSyncJob {
     ZonedDateTime startDateTime = startDay.atStartOfDay(zoneId);
     ZonedDateTime endDateTime = targetDay.plusDays(1).atStartOfDay(zoneId).minusNanos(1);
 
-    status.setLastAttemptAt(ZonedDateTime.now(zoneId).toLocalDateTime());
-    jobStatusRepository.save(status);
+    updateStatus(statusUpdate -> statusUpdate.setLastAttemptAt(ZonedDateTime.now(zoneId).toLocalDateTime()));
 
     try {
-      log.info("Starting RCA/GreenCard sync (trigger: {}) for {} to {}", trigger, startDateTime, endDateTime);
+      log.info("Starting RCA sync (trigger: {}) for {} to {}", trigger, startDateTime, endDateTime);
       List<RcaInsuranceModel> rcaDocuments = rcaDataService.fetchRcaDocuments(startDateTime, endDateTime);
-      List<GreenCardInsuranceModel> greenCardDocuments = greenCardDataService.fetchGreenCardDocuments(startDateTime, endDateTime);
 
       persistenceService.saveRcaDocuments(rcaDocuments);
-      persistenceService.saveGreenCardDocuments(greenCardDocuments);
 
-      status.setLastSuccessForDate(targetDay);
-      status.setLastSuccessAt(ZonedDateTime.now(zoneId).toLocalDateTime());
-      status.setLastFailureAt(null);
-      status.setLastErrorMessage(null);
-      jobStatusRepository.save(status);
+      updateStatus(statusUpdate -> {
+        statusUpdate.setLastSuccessForDate(targetDay);
+        statusUpdate.setLastSuccessAt(ZonedDateTime.now(zoneId).toLocalDateTime());
+        statusUpdate.setLastFailureAt(null);
+        statusUpdate.setLastErrorMessage(null);
+      });
 
-      log.info("RCA/GreenCard sync finished (trigger: {}) with {} RCA docs and {} GreenCard docs", trigger, rcaDocuments.size(), greenCardDocuments.size());
+      log.info("RCA sync finished (trigger: {}) with {} RCA docs ", trigger, rcaDocuments.size());
     } catch (Exception ex) {
-      status.setLastFailureAt(ZonedDateTime.now(zoneId).toLocalDateTime());
-      status.setLastErrorMessage(trimError(ex.getMessage()));
-      jobStatusRepository.save(status);
-      log.error("RCA/GreenCard sync failed on trigger {}: {}", trigger, ex.getMessage(), ex);
+      updateStatus(statusUpdate -> {
+        statusUpdate.setLastFailureAt(ZonedDateTime.now(zoneId).toLocalDateTime());
+        statusUpdate.setLastErrorMessage(trimError(ex.getMessage()));
+      });
+      log.error("RCA sync failed on trigger {}: {}", trigger, ex.getMessage(), ex);
       throw ex;
     }
+
+    try {
+      log.info("Starting GreenCard sync (trigger: {}) for {} to {}", trigger, startDateTime, endDateTime);
+      List<GreenCardInsuranceModel> greenCardDocuments = greenCardDataService.fetchGreenCardDocuments(startDateTime, endDateTime);
+
+      persistenceService.saveGreenCardDocuments(greenCardDocuments);
+
+      updateStatus(statusUpdate -> {
+        statusUpdate.setLastSuccessForDate(targetDay);
+        statusUpdate.setLastSuccessAt(ZonedDateTime.now(zoneId).toLocalDateTime());
+        statusUpdate.setLastFailureAt(null);
+        statusUpdate.setLastErrorMessage(null);
+      });
+
+      log.info("GreenCard sync finished (trigger: {}) with {} GreenCard docs", trigger, greenCardDocuments.size());
+    } catch (Exception ex) {
+      updateStatus(statusUpdate -> {
+        statusUpdate.setLastFailureAt(ZonedDateTime.now(zoneId).toLocalDateTime());
+        statusUpdate.setLastErrorMessage(trimError(ex.getMessage()));
+      });
+      log.error("GreenCard sync failed on trigger {}: {}", trigger, ex.getMessage(), ex);
+      throw ex;
+    }
+  }
+
+  private void updateStatus(Consumer<DataSyncJobStatus> updater) {
+    int attempts = 0;
+    while (attempts < 3) {
+      try {
+        DataSyncJobStatus current = jobStatusRepository.findByJobName(JOB_NAME)
+          .orElse(DataSyncJobStatus.builder().jobName(JOB_NAME).build());
+        updater.accept(current);
+        jobStatusRepository.saveAndFlush(current);
+        return;
+      } catch (ObjectOptimisticLockingFailureException lockingEx) {
+        attempts++;
+        log.warn("Job status update conflict (attempt {}): {}", attempts, lockingEx.getMessage());
+        try {
+          Thread.sleep(50L * attempts);
+        } catch (InterruptedException ie) {
+          Thread.currentThread().interrupt();
+          break;
+        }
+      }
+    }
+    log.error("Job status update failed after retries; status may be stale.");
   }
 
   private String trimError(String message) {

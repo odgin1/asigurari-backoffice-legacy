@@ -2,7 +2,6 @@ package md.asigurari.backoffice.service;
 
 import com.odgi.broker.services.model.BaseInsuranceModel;
 import com.odgi.broker.services.model.CanceledModel;
-import com.odgi.broker.services.model.EmployeeModel;
 import com.odgi.broker.services.model.GreenCardInsuranceModel;
 import com.odgi.broker.services.model.InsuredVehicleModel;
 import com.odgi.broker.services.model.JuridicalPersonModel;
@@ -66,26 +65,9 @@ public class RcaAdapterMapper {
     entity.setInvolvedParty(mapInvolvedParty(model.getPhysicalPersonModel(), model.getJuridicalPersonModel(), existingFromDB));
     entity.setInsuredVehicle(mapVehicle(model.getInsuredVehicleModel(), existingFromDb));
 
-    if (existingUserFromDb == null) {
-      EmployeeModel employeeModel = model.getEmployeeModel();
-      User user = new User();
-      user.setRcaDataCode(String.valueOf(employeeModel.id()));
-      if (employeeModel.idnp() != null) {
-        user.setIdnp(employeeModel.idnp().value());
-        user.setUsername(employeeModel.idnp().value());
-      }
-      user.setFirstName(employeeModel.firstName());
-      user.setLastName(employeeModel.lastName());
-      user.setFullName(employeeModel.fullName());
-      LocalDateTime now = LocalDateTime.now();
-      user.setCreatedAt(now);
-      user.setModifiedAt(now);
-      entity.setUser(user);
-    } else {
-      if (!existingUserFromDb.getRcaDataCode().equals(String.valueOf(model.getEmployeeModel().id()))) {
-        entity.getUser().setRcaDataCode(String.valueOf(model.getEmployeeModel().id()));
-        entity.getUser().setModifiedAt(LocalDateTime.now());
-      }
+    if (existingUserFromDb != null && !existingUserFromDb.getRcaDataCode().equals(String.valueOf(model.getEmployeeModel().id()))) {
+      existingUserFromDb.setRcaDataCode(String.valueOf(model.getEmployeeModel().id()));
+      existingUserFromDb.setModifiedAt(LocalDateTime.now());
     }
 
     entity.setDemandDate(model.getDemandDate());

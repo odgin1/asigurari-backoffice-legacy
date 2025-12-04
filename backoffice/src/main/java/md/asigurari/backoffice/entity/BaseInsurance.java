@@ -3,12 +3,11 @@ package md.asigurari.backoffice.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.OneToOne;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -24,7 +23,7 @@ abstract public class BaseInsurance {
   private UUID id;
   @Column(name = "doc_id", length = 20, nullable = false, unique = true)
   private long documentId;
-  @Column(name = "fiscal_doc_nr", length = 10)
+  @Column(name = "fiscal_doc_nr", length = 20)
   private String fiscalDocumentNumber;
   @Column(name = "contract_nr", length = 20)
   private String contractNr;
@@ -42,17 +41,17 @@ abstract public class BaseInsurance {
   private LocalDateTime validationDate;
   @Embedded
   private Canceled canceled;
-  @OneToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-  private User user;
-  @OneToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+  @Column(name = "user_idnp", length = 13)
+  private String userIdnp;
+  @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
   private InvolvedParty involvedParty;
-  @OneToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+  @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
   private InsuredVehicle insuredVehicle;
-  @Column(name = "total_prime_sum", length = 10)
+  @Column(name = "total_prime_sum", length = 12)
   private BigDecimal totalPrimeSum;
-  @Column(name = "prime_sum", length = 10)
+  @Column(name = "prime_sum", length = 12)
   private BigDecimal primeSum;
-  @Column(name = "trailer_prime_sum", length = 10)
+  @Column(name = "trailer_prime_sum", length = 12)
   private BigDecimal trailerPrimeSum;
   @Column(name = "bonus_malus_class", length = 2)
   private Integer bonusMalusClass;
