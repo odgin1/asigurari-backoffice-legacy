@@ -8,7 +8,6 @@ import md.asigurari.backoffice.entity.GreenCardInsurance;
 import md.asigurari.backoffice.entity.InsuredVehicle;
 import md.asigurari.backoffice.entity.InvolvedParty;
 import md.asigurari.backoffice.entity.RcaInsurance;
-import md.asigurari.backoffice.entity.User;
 import md.asigurari.backoffice.repository.GreenCardInsuranceRepository;
 import md.asigurari.backoffice.repository.InsuredVehicleRepository;
 import md.asigurari.backoffice.repository.InvolvedPartyRepository;
@@ -46,13 +45,17 @@ public class RcaDocumentPersistenceService {
     long documentId = model.getBaseInsuranceModel().getDocumentId();
     RcaInsurance existing = rcaInsuranceRepository.findByDocumentId(documentId).orElse(null);
     String idnp = model.getBaseInsuranceModel().getEmployeeModel().idnp().value();
-    User existingUser = userRepository.findByIdnp(idnp).orElse(null);
-    if (existingUser == null) {
-      log.error("Saving RCA document {} without linked user; no user found for idnp {}", documentId, idnp);
-    }
+    userRepository.findByIdnp(idnp).ifPresentOrElse(user -> {
+      String newCode = String.valueOf(model.getBaseInsuranceModel().getEmployeeModel().id());
+      if (user.getRcaDataCode() == null || !user.getRcaDataCode().equals(newCode)) {
+        user.setRcaDataCode(newCode);
+        user.setModifiedAt(LocalDateTime.now());
+        userRepository.save(user);
+      }
+    }, () -> log.error("Saving RCA document {} without linked user; no user found for idnp {}", documentId, idnp));
     InvolvedParty existingInvolvedParty = involvedPartyRepository.findByIdnx(model.getBaseInsuranceModel().getPersonIdnx()).orElse(null);
     InsuredVehicle existingInsuredVehicle = insuredVehicleRepository.findByVinCode(model.getBaseInsuranceModel().getInsuredVehicleModel().vinCode()).orElse(null);
-    RcaInsurance toPersist = mapper.mapRcaInsurance(model, existing, existingUser, existingInsuredVehicle, existingInvolvedParty);
+    RcaInsurance toPersist = mapper.mapRcaInsurance(model, existing, existingInsuredVehicle, existingInvolvedParty);
     rcaInsuranceRepository.save(toPersist);
     log.debug("Persisted RCA document {}, update={}", documentId, existing != null);
   }
@@ -61,13 +64,17 @@ public class RcaDocumentPersistenceService {
     long documentId = model.getBaseInsuranceModel().getDocumentId();
     GreenCardInsurance existing = greenCardInsuranceRepository.findByDocumentId(documentId).orElse(null);
     String idnp = model.getBaseInsuranceModel().getEmployeeModel().idnp().value();
-    User existingUser = userRepository.findByIdnp(idnp).orElse(null);
-    if (existingUser == null) {
-      log.error("Saving GreenCard document {} without linked user; no user found for idnp {}", documentId, idnp);
-    }
+    userRepository.findByIdnp(idnp).ifPresentOrElse(user -> {
+      String newCode = String.valueOf(model.getBaseInsuranceModel().getEmployeeModel().id());
+      if (user.getRcaDataCode() == null || !user.getRcaDataCode().equals(newCode)) {
+        user.setRcaDataCode(newCode);
+        user.setModifiedAt(LocalDateTime.now());
+        userRepository.save(user);
+      }
+    }, () -> log.error("Saving GreenCard document {} without linked user; no user found for idnp {}", documentId, idnp));
     InvolvedParty existingInvolvedParty = involvedPartyRepository.findByIdnx(model.getBaseInsuranceModel().getPersonIdnx()).orElse(null);
     InsuredVehicle existingInsuredVehicle = insuredVehicleRepository.findByVinCode(model.getBaseInsuranceModel().getInsuredVehicleModel().vinCode()).orElse(null);
-    GreenCardInsurance toPersist = mapper.mapGreenCardInsurance(model, existing, existingUser, existingInsuredVehicle, existingInvolvedParty);
+    GreenCardInsurance toPersist = mapper.mapGreenCardInsurance(model, existing, existingInsuredVehicle, existingInvolvedParty);
     greenCardInsuranceRepository.save(toPersist);
     log.debug("Persisted Green Card document {}, update={}", documentId, existing != null);
   }

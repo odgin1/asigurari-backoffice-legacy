@@ -13,14 +13,13 @@ import md.asigurari.backoffice.entity.GreenCardInsurance;
 import md.asigurari.backoffice.entity.InsuredVehicle;
 import md.asigurari.backoffice.entity.InvolvedParty;
 import md.asigurari.backoffice.entity.RcaInsurance;
-import md.asigurari.backoffice.entity.User;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 @Component
 public class RcaAdapterMapper {
 
-  public RcaInsurance mapRcaInsurance(RcaInsuranceModel model, RcaInsurance existing, User existingUserFromDb,
+  public RcaInsurance mapRcaInsurance(RcaInsuranceModel model, RcaInsurance existing,
     InsuredVehicle existingFromDb, InvolvedParty existingFromDB) {
     RcaInsurance target;
     LocalDateTime now = LocalDateTime.now();
@@ -32,11 +31,11 @@ public class RcaAdapterMapper {
       target.setCreatedAt(now);
       target.setModifiedAt(now);
     }
-    mapBaseInsurance(model.getBaseInsuranceModel(), target, existingUserFromDb, existingFromDb, existingFromDB);
+    mapBaseInsurance(model.getBaseInsuranceModel(), target, existingFromDb, existingFromDB);
     return target;
   }
 
-  public GreenCardInsurance mapGreenCardInsurance(GreenCardInsuranceModel model, GreenCardInsurance existing, User existingUserFromDb,
+  public GreenCardInsurance mapGreenCardInsurance(GreenCardInsuranceModel model, GreenCardInsurance existing,
     InsuredVehicle existingFromDb, InvolvedParty existingFromDB) {
     GreenCardInsurance target;
     LocalDateTime now = LocalDateTime.now();
@@ -48,11 +47,11 @@ public class RcaAdapterMapper {
       target.setCreatedAt(now);
       target.setModifiedAt(now);
     }
-    mapBaseInsurance(model.getBaseInsuranceModel(), target, existingUserFromDb, existingFromDb, existingFromDB);
+    mapBaseInsurance(model.getBaseInsuranceModel(), target, existingFromDb, existingFromDB);
     return target;
   }
 
-  private void mapBaseInsurance(BaseInsuranceModel model, BaseInsurance entity, User existingUserFromDb, InsuredVehicle existingFromDb,
+  private void mapBaseInsurance(BaseInsuranceModel model, BaseInsurance entity, InsuredVehicle existingFromDb,
     InvolvedParty existingFromDB) {
     entity.setDocumentId(model.getDocumentId());
     entity.setContractNr(model.getContractNr());
@@ -64,10 +63,8 @@ public class RcaAdapterMapper {
     entity.setCanceled(mapCanceled(model.getCanceledModel()));
     entity.setInvolvedParty(mapInvolvedParty(model.getPhysicalPersonModel(), model.getJuridicalPersonModel(), existingFromDB));
     entity.setInsuredVehicle(mapVehicle(model.getInsuredVehicleModel(), existingFromDb));
-
-    if (existingUserFromDb != null && !existingUserFromDb.getRcaDataCode().equals(String.valueOf(model.getEmployeeModel().id()))) {
-      existingUserFromDb.setRcaDataCode(String.valueOf(model.getEmployeeModel().id()));
-      existingUserFromDb.setModifiedAt(LocalDateTime.now());
+    if (model.getEmployeeModel() != null && model.getEmployeeModel().idnp() != null) {
+      entity.setUserIdnp(model.getEmployeeModel().idnp().value());
     }
 
     entity.setDemandDate(model.getDemandDate());
